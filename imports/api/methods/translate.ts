@@ -11,8 +11,7 @@ Meteor.methods({
         await AppDataSource.initialize();
       }
       
-      const translationRepository = AppDataSource.getRepository(Translation);
-      const translation = await translationRepository.findOne({
+      const translation = await Translation.findOne({
         where: { token: token }
       });
       

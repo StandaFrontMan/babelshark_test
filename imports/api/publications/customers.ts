@@ -1,42 +1,26 @@
 import { Meteor } from 'meteor/meteor';
-import { AppDataSource } from '../../db/connection';
-import { Customer, Position } from '../../db/models';
+// @ts-ignore
+import { LiveMysql, LiveMysqlKeySelector } from 'meteor/vlasky:mysql';
 
-Meteor.publish('customers', async function () {
-  console.log('Publishing customers...');
+const liveDb = new LiveMysql({
+  host: 'localhost',
+  port: 3306,
+  user: 'root',
+  password: 'root',
+  database: 'babelshark',
+  charset: 'utf8mb4'
+});
+
+Meteor.publish('customers', function () {
+  console.log('Publishing customers reactively via vlasky:mysql...');
   
-  try {
-    if (!AppDataSource.isInitialized) {
-      await AppDataSource.initialize();
-    }
-    
-    const customerRepository = AppDataSource.getRepository(Customer);
-    const positionRepository = AppDataSource.getRepository(Position);
-    
-    const customers = await customerRepository.find();
-    const positions = await positionRepository.find();
-    
-    console.log(`Found ${customers.length} customers and ${positions.length} positions`);
-    
-    const positionMap = new Map<number, string>();
-    positions.forEach(pos => positionMap.set(pos.id, pos.name));
-    
-    customers.forEach(customer => {
-      const fullName = `${customer.fname} ${customer.lname}`;
-      const positionName = positionMap.get(customer.positionId) || 'Unknown';
-      
-      this.added('customers', customer.id.toString(), {
-        _id: customer.id.toString(),
-        id: customer.id,
-        fullName: fullName,
-        position_name: positionName
-      });
-    });
-    
-    this.ready();
-    console.log('Customers publication ready');
-  } catch (error) {
-    console.error('Error in customers publication:', error);
-    this.error(error as Error);
-  }
+  // @ts-ignore
+  return liveDb.select(
+    `SELECT customers.id as _id, customers.id, CONCAT(customers.fname, ' ', customers.lname) as fullName, positions.name as position_name 
+     FROM customers 
+     JOIN positions ON customers.position_id = positions.id`,
+    null,
+    LiveMysqlKeySelector.Index(),
+    [{ table: 'customers' }, { table: 'positions' }]
+  ) as any;
 });

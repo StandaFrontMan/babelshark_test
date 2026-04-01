@@ -1,7 +1,7 @@
-import { Entity, Column, PrimaryColumn } from 'typeorm';
+import { BaseEntity, Entity, Column, PrimaryColumn } from 'typeorm';
 
 @Entity('translations')
-export class Translation {
+export class Translation extends BaseEntity {
   @PrimaryColumn()
   token!: string;
 

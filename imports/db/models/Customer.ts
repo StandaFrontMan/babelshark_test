@@ -1,7 +1,7 @@
-import { Entity, Column, PrimaryColumn } from 'typeorm';
+import { BaseEntity, Entity, Column, PrimaryColumn } from 'typeorm';
 
 @Entity('customers')
-export class Customer {
+export class Customer extends BaseEntity {
   @PrimaryColumn()
   id!: number;
 

@@ -8,6 +8,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: babelshark
+    command: '--server-id=1 --log-bin=mysql-bin --binlog-format=ROW'
     ports:
       - "3306:3306"
     volumes:
