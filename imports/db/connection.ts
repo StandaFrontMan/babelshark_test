@@ -12,4 +12,5 @@ export const AppDataSource = new DataSource({
   entities: [Customer, Position, Translation],
   synchronize: false,
   logging: true,
+  charset: 'utf8mb4',
 });
